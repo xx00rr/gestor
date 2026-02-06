@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # Base de Datos
+  db:
+    image: postgres:15-alpine
+    container_name: gestion_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=gestion_operaciones
+    ports:
+      - "5432:5432"
+
+  # Backend FastAPI
+  backend:
+    build: ./backend
+    container_name: gestion_backend
+    volumes:
+      - ./backend:/app
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/gestion_operaciones
+    depends_on:
+      - db
+    # Comando para esperar a la DB antes de iniciar (opcionalmente usar script wait-for-it)
+    # Por ahora confiaremos en el reintento de conexión o depends_on básico para dev
+
+    # Frontend React
+  frontend:
+    build: ./frontend
+    container_name: gestion_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
